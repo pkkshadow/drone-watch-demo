@@ -1,6 +1,6 @@
 # DRONE WATCH User Guide
 
-Last updated November 21, 2026. Try the device in your browser: [DRONE WATCH field simulator](https://pkkshadow.github.io/drone-watch-demo/). The simulator runs the November 4 firmware, so it doesn't have the Bluetooth board or network-name hints described below yet.
+Last updated December 9, 2026. Try the device in your browser: [DRONE WATCH field simulator](https://pkkshadow.github.io/drone-watch-demo/). The simulator runs the same firmware as the real device (main board S3 v32, Wi-Fi scanner C5 v8, Bluetooth scanner BLE v5).
 
 ## What DRONE WATCH is
 
@@ -53,16 +53,20 @@ The Wi-Fi scanner hops between Wi-Fi channels every eighth of a second. Channel 
 - **Drone-maker radios.** Every Wi-Fi device has a hardware address, and the first half of the address names the maker. The list covers DJI, Autel, Yuneec, FIMI, Hubsan, Zero Zero and others, checked against the official IEEE registry. The scanner also reads the Wi-Fi network name, so a drone with a random or generic address still matches by its name. Either one, with no Remote ID, becomes a hint, not a contact.
 - **5.8 GHz video-style traffic.** A lot of Wi-Fi traffic that doesn't belong to any nearby router suggests an FPV video link. This is also a hint.
 
-Each drone's signal strength is shown in dBm. Numbers closer to zero are stronger: about −40 is very close, and −90 is barely heard. When the strength keeps rising over several seconds, the drone is marked CLOSING.
+The scanner only passes a transmitter on after it has heard it twice, and it sends at most 10 brand-new drones a second to the main board. That keeps a flood of made-up IDs (see "Fake drones" below) from crowding out real ones. It costs a real drone a tenth of a second.
 
-A second scanner, the XIAO ESP32-C3, listens for Remote ID over Bluetooth the whole time. It hears ordinary Bluetooth 4 broadcasts, and Bluetooth 5 Long Range ones when it is built with that option. It passes each drone to the main board the same way the Wi-Fi scanner does, so one drone heard both ways shows up as one contact marked W+B.
+Each drone's signal strength is shown in dBm. Numbers closer to zero are stronger: about −40 is very close, and −90 is barely heard. When the strength keeps rising over several seconds, the drone is marked CLOSING. Wi-Fi and Bluetooth are judged separately, because the two radios read strength on different scales.
+
+A second scanner, the XIAO ESP32-C3, listens for Remote ID over Bluetooth the whole time. It hears ordinary Bluetooth 4 broadcasts, and Bluetooth 5 Long Range ones when it is built with that option. It passes each drone to the main board the same way the Wi-Fi scanner does, so one drone heard both ways shows up as one contact marked W+B. It also spots DJI gear (like a DJI controller) by its Bluetooth company ID and reports it as a hint, tagged BT.
 
 ### The sound side
 
 Four microphones sit 11 cm from the center, one on each arm: North, East, South and West. Every 21 thousandths of a second, the main board looks at the sound between 100 and 4,000 Hz and asks two questions:
 
 1. **Does it sound like a propeller?** A propeller makes a stack of evenly spaced tones, like a musical note with overtones. The screen calls this score HARM.
-2. **Is it louder than the usual background?** The device keeps a running idea of how loud "normal" is. The screen calls the difference SNR. A noise that stays steady, like an air conditioner, slowly becomes the new normal and stops counting.
+2. **Is it louder than the usual background?** The device keeps a running idea of how loud "normal" is. The screen calls the difference SNR. A noise that stays steady slowly becomes the new normal and stops counting.
+
+There is one more check for machines. An air conditioner or fan hums at a pitch that sits dead still, while a drone's pitch wobbles as it corrects itself in the air. A tone that sits dead still is treated as a machine: it fades out in about 30 seconds, and the device remembers its pitch and direction for about an hour, so it doesn't alarm again each time the compressor cycles back on. It can remember up to four machines.
 
 When both scores stay above their lines for about half a second, the device declares an ACOUSTIC CONTACT. Sound reaches the nearest microphone a fraction of a millisecond before the others. From those tiny delays it works out the direction, as a compass bearing from north, and a rough angle up from the horizon.
 
@@ -138,11 +142,11 @@ The whole bar flashes red while there is an alert. A small red square on a tab m
 
 ### HOME
 
-<img src="img/screen-home.png" width="480" alt="HOME screen with two Remote ID contacts, a DJI radio hint and an FPV hint">
+<img src="img/screen-home.png" width="480" alt="HOME screen with a Bluetooth and a Wi-Fi Remote ID contact, an acoustic contact, a DJI Bluetooth hint and an FPV hint">
 
-- **The big card** says CLEAR (green), ACOUSTIC (amber, heard but no radio), RF HINT (purple, a drone-maker radio or FPV video, no Remote ID) or RF CONTACT (red, a drone broadcasting Remote ID). The line under it gives the newest contact's ID and signal strength, and CLOSING if it is getting nearer.
+- **The big card** says CLEAR (green), ACOUSTIC (amber, heard but no radio), RF HINT (purple, a drone-maker radio or FPV video, no Remote ID) or RF CONTACT (red, a drone broadcasting Remote ID). The line under it gives the newest contact's ID and signal strength, and CLOSING if it is getting nearer. **ID FLOOD: maybe spoofed IDs** under it means someone may be broadcasting fake drone IDs (see "Fake drones" below).
 - **The small compass** on the right, labelled AUDIO, shows the direction of a sound the microphones think is a drone.
-- **CONTACTS** lists up to four drones, newest first: ID, type, signal strength with a bar, ^ if closing, how long ago it was last heard, and WIFI or BLE.
+- **CONTACTS** lists up to four drones, newest first (the list holds 24; "+N more on the RF tab" counts the rest): ID, type, signal strength with a bar, ^ if closing, how long ago it was last heard, and WIFI or BLE.
 - **The bottom strip** shows hints: ! DJI followed by a network name (or a hardware address) means a drone-maker radio, and \~5.8G FPV means video-like traffic.
 
 ### RF list
@@ -158,14 +162,15 @@ Every drone heard by radio in the last 15 minutes, up to seven on screen. When t
 - **Top:** the Remote ID number, the drone type, whether it is airborne, when it was first and last heard.
 - **Middle:** RSSI (signal strength now), BEST (strongest so far), APPROACH (CLOSING, receding or steady), HEIGHT in feet, SPEED in mph and HEADING (the direction it is flying, in degrees from north).
 - **Bottom:** the drone's latitude and longitude, and the OPERATOR position and operator ID if it sends them. You can type the coordinates into any map app.
+- **PILOT TO DRONE** gives how far the drone is from its pilot, and which way ("drone is NE of pilot"). It is worked out from the two Remote ID positions, so the unit needs no GPS of its own. When the drone reports where it took off rather than where the pilot stands (add-on modules do this), it says TAKEOFF TO DRONE instead.
 
 ### AUDIO
 
-<img src="img/screen-audio.png" width="480" alt="AUDIO screen showing an acoustic contact to the north-east">
+<img src="img/screen-audio.png" width="480" alt="AUDIO screen showing an acoustic contact to the north-north-east">
 
 - **The compass** shows the direction of the sound (BRG, bearing, 0 to 359° from north) and a trail of dots for the last 60 seconds. EL is a rough angle up from the horizon.
 - **The big word** is LISTEN, CONTACT, SNAP (during the array check), PUSH AGAIN or NO MICS.
-- **TONE** shows the propeller pitch and a size guess: LARGE, MAVIC-SIZE, MINI-SIZE or FPV-SIZE. It is a guess, not an identification.
+- **TONE** shows the propeller pitch and a size guess: LARGE, MAVIC-SIZE, MINI-SIZE or FPV-SIZE. It is a guess, not an identification. STEADY means the pitch has been sitting very still, and MACHINE means it matches a machine the device has learned (it is ignored).
 - **SNR and HARM bars:** the white line in each bar is the threshold. Both bars must pass their line for a contact.
 - **MIC LEVEL** shows how loud each arm is. DEAD means a mic sends nothing, CLIP means it is overloaded.
 - **SENS** is the sensitivity. Turn the knob on this screen to change it, from 3 to 25 dB; the default is 8. Lower is more sensitive but gives more false alarms.
@@ -173,7 +178,7 @@ Every drone heard by radio in the last 15 minutes, up to seven on screen. When t
 
 ### SYS
 
-<img src="img/screen-sys.png" width="480" alt="SYS settings screen">
+<img src="img/screen-sys.png" width="480" alt="SYS settings screen, including the Fan and Mesh rows">
 
 Turn the knob to pick a row and push to change it. Every setting is saved.
 
@@ -185,11 +190,13 @@ Turn the knob to pick a row and push to change it. Every setting is saved.
 | Power source | AUTO, or USB to stop low-battery warnings |
 | Jump HOME on alert | ON or OFF |
 | Serial stats | ON or OFF (one status line per second on USB) |
+| Fan (G47) | AUTO (runs when the main chip is warm: on at 50 °C, off at 44 °C, and off during the array check), ON, OFF. AUTO also shows the chip temperature. |
+| Mesh (Meshtastic) | ON or OFF: send contacts to a Meshtastic radio (see "Mesh warnings"). Shows how many texts were sent. |
 | Mic sensitivity | steps from 5 to 20 dB |
 | Array check (cal) | push twice to start |
 | Clear contacts | push twice to wipe the contact list |
 
-Under the settings are system details: uptime, battery voltage, how many Remote ID messages and drone-maker radios have been heard, how many Bluetooth packets per second the Bluetooth scanner hears (LR means it was built with Long Range), and memory and processing time.
+Under the settings are system details: uptime, battery voltage, how many Remote ID messages and drone-maker radios have been heard, FLOOD and a count while fake IDs are being dropped, how many Bluetooth packets per second the Bluetooth scanner hears (LR means it was built with Long Range), and memory and processing time.
 
 ## Lights and sounds
 
@@ -208,11 +215,34 @@ The buzzer, with SYS → Buzzer set to ALL ALERTS:
 
 | Sound | Meaning |
 | --- | --- |
-| one short high chirp | a new drone was heard by radio (this one also plays on NEW ONLY) |
+| one short high chirp | a new drone was heard by radio (this one also plays on NEW ONLY; at most one chirp every 3 seconds, however many drones arrive) |
 | two short low chirps | the microphones started hearing a drone |
 | a fast repeating beep | a drone is getting closer (its signal keeps getting stronger) |
 
 During the array check the buzzer always plays, whatever the setting: a short chirp for each snap heard, a higher beep when an arm is done, and a long high (passed) or long low (failed) tone at the end.
+
+## Mesh warnings (Meshtastic)
+
+DRONE WATCH can pass its alerts to a Meshtastic radio (a Heltec V3 LoRa board) plugged into the carrier board. Meshtastic radios relay short text messages to each other over long distances with no phone network, so people further away can get the warning.
+
+- **What it sends:** one short text per new radio contact, about 3 seconds after it is first heard, with its ID, position, height, the pilot's position, signal strength and WIFI or BLE. A new acoustic contact gets its own text with the bearing and size guess. For example: `DW DRONE 1581F... 38.35179,-81.63007 131ft pilot 38.35200,-81.62994 -88dBm WIFI`.
+- **How often:** at most one text every 30 seconds. If several drones arrive together, one text names the first and says "+N more". During a fake-ID flood the text adds "(ID FLOOD n)".
+- **One way only:** anything that arrives from the mesh is read and thrown away. Nobody on the mesh can change the detector's settings or add fake contacts.
+- **Setup:** set the Meshtastic radio's serial module to TEXTMSG mode at 38400 baud. Turn it off with SYS → Mesh.
+
+In the simulator, the **Mesh texts** tab under Serial shows what the unit would send.
+
+## Fake drones (Remote ID spoofing)
+
+Remote ID is not encrypted, so anyone with a cheap Wi-Fi board can broadcast made-up drone IDs. A spoofer might do this to hide a real drone in a crowd of fake ones, or just to cause confusion.
+
+DRONE WATCH guards against it in three places:
+
+- The Wi-Fi scanner sends at most 10 brand-new IDs a second and keeps drones it has been hearing for a while, so fakes can't push them out.
+- When the main board's contact list is full of drones heard in the last 10 seconds, a brand-new ID is dropped instead of pushing out a drone it already knows. HOME shows **ID FLOOD: maybe spoofed IDs**, and SYS counts the dropped IDs.
+- The new-contact chirp plays at most once every 3 seconds.
+
+If you see ID FLOOD, treat the contact list with care: some contacts are probably not real. Look for the ones that also show up on AUDIO, or that you can see in the sky. Try it in the simulator with the **Remote ID spoofer** box.
 
 ## When it detects a drone
 
@@ -243,15 +273,16 @@ No single detector catches every drone. CLEAR means nothing was detected, not th
 
 - Anything beyond hearing range. In the simulator, a mid-size camera drone is first heard at about 125 m on a calm day, 75 m in a breeze, 30 m when windy, and not at all in gusty wind. Real ranges will differ, so check them in the field.
 - Drones that were already hovering nearby when the device was switched on (see Setting it up).
+- A drone hovering in one spot for a long time. Its hum stops changing, so after a minute or two the device can treat it like a machine and drop it from AUDIO. Radio still shows it if it sends Remote ID.
 - Gliding fixed-wing drones with the motor off.
 
 **False alarms to expect:**
 
 | Looks like | Usually caused by | How to tell |
 | --- | --- | --- |
-| ACOUSTIC near a building | air conditioner, generator, lawn mower, idling truck | the bearing points at the machine and doesn't move; steady hums fade from the alert within about 1 to 2 minutes |
+| ACOUSTIC near a building | air conditioner, generator, lawn mower, idling truck | the bearing points at the machine and doesn't move; a dead-steady hum fades in about 30 seconds and TONE shows STEADY or MACHINE |
 | RF HINT, ! DJI | a DJI product that isn't a drone (gimbal, goggles, camera) | no Remote ID contact follows, and there is no drone sound |
-| \~5.8G FPV just after switching on | a nearby 5 GHz Wi-Fi router, heard before the scanner has learned it | it clears within about 15 seconds; a known quirk, fix pending |
+| Many new contacts at once, ID FLOOD on HOME | someone broadcasting fake Remote IDs | see "Fake drones" above |
 
 ## Troubleshooting
 
@@ -264,7 +295,10 @@ No single detector catches every drone. CLEAR means nothing was detected, not th
 | DEAD next to one arm in MIC LEVEL | that microphone sends nothing | check its wires and its L/R jumper |
 | CLIP next to an arm | that mic is overloaded (wind blast, tapping) | add a windscreen; move it away from the noise |
 | Drone clearly audible but no ACOUSTIC | wind, a noisy spot, or sensitivity set too high | lower SENS on AUDIO (turn the knob left), shelter the mics, move away from machinery |
-| ACOUSTIC that won't go away | a steady machine hum nearby | look where the bearing points; move the unit, or wait 1 to 2 minutes |
+| ACOUSTIC that won't go away | a machine hum nearby whose pitch changes (a mower, an engine) | look where the bearing points; move the unit |
+| The fan runs all the time | SYS → Fan is ON, or jumper JP1 is closed | set Fan to AUTO and leave JP1 open |
+| The fan never runs on a hot day | SYS → Fan is OFF | set Fan to AUTO; check the chip temperature shown next to it |
+| Nothing arrives on the mesh | Mesh is OFF, or the radio's serial module isn't set up | set SYS → Mesh ON; set the Meshtastic serial module to TEXTMSG at 38400 baud |
 | Bearings always off by the same angle | the N arm isn't pointing north | re-aim the N arm with a compass |
 | Bearings jump around or seem mirrored | timing or wiring off | run the array check; if it says wiring is off, do the tap test |
 | Low battery warning on USB power | battery sense reads low | set SYS → Power source to USB |
@@ -277,6 +311,8 @@ The [DRONE WATCH field simulator](https://pkkshadow.github.io/drone-watch-demo/)
 
 - **Left:** the unit, with its screen, lights, K0 button and knob. Click the screen first, then use Space for K0, the arrow keys to turn the knob and Enter to push.
 - **Right:** the field. Pick a scenario, or add drones and click the map to send them around.
-- **Below:** wind, background noise, a neighbor's router and an air conditioner, so you can see how each one affects detection.
+- **Field buttons:** Wi-Fi drones (Remote ID by beacon or NAN, a Spark-style drone with no Remote ID, Wi-Fi FPV, analog FPV) and Bluetooth drones (an add-on Remote ID module, a Bluetooth 5 Long Range drone, and a DJI drone with no Remote ID whose controller shows up as a Bluetooth hint).
+- **Below:** wind, background noise, phones nearby, a neighbor's router, an air conditioner, a Remote ID spoofer and the chip temperature (to watch the fan), so you can see how each one affects detection.
+- **Serial:** the USB output of all three boards, the lines each scanner sends to the main board, and the texts the unit would send to the mesh.
 
 The drones, radio and sound are computer models. The simulator shows how the device behaves, but real distances will differ outdoors.
