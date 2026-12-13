@@ -1,6 +1,6 @@
 # DRONE WATCH User Guide
 
-Last updated December 9, 2026. Try the device in your browser: [DRONE WATCH field simulator](https://pkkshadow.github.io/drone-watch-demo/). The simulator runs the same firmware as the real device (main board S3 v32, Wi-Fi scanner C5 v8, Bluetooth scanner BLE v5).
+Simulator guide updated December 12, 2026. Hardware notes updated December 9, 2026. Try the device in your browser: [DRONE WATCH field simulator](https://pkkshadow.github.io/drone-watch-demo/). The simulator runs the same firmware as the real device (main board S3 v32, Wi-Fi scanner C5 v8, Bluetooth scanner BLE v5).
 
 ## What DRONE WATCH is
 
@@ -307,12 +307,18 @@ No single detector catches every drone. CLEAR means nothing was detected, not th
 
 ## Try it in a browser
 
+See the [v2.0 quick start](README.md#quick-start) for controls, offline installation and session storage.
+
 The [DRONE WATCH field simulator](https://pkkshadow.github.io/drone-watch-demo/) runs the device's real firmware in a web page, so you can practice before taking the real one outside. It works on a computer or a phone, with nothing to install.
+
+On phones, use Device, Field, Settings and Console to switch views. Select Guided demo for a walkthrough or Explore hardware to inspect the controls.
 
 - **Left:** the unit, with its screen, lights, K0 button and knob. Click the screen first, then use Space for K0, the arrow keys to turn the knob and Enter to push.
 - **Right:** the field. Pick a scenario, or add drones and click the map to send them around.
 - **Field buttons:** Wi-Fi drones (Remote ID by beacon or NAN, a Spark-style drone with no Remote ID, Wi-Fi FPV, analog FPV) and Bluetooth drones (an add-on Remote ID module, a Bluetooth 5 Long Range drone, and a DJI drone with no Remote ID whose controller shows up as a Bluetooth hint).
-- **Below:** wind, background noise, phones nearby, a neighbor's router, an air conditioner, a Remote ID spoofer and the chip temperature (to watch the fan), so you can see how each one affects detection.
-- **Serial:** the USB output of all three boards, the lines each scanner sends to the main board, and the texts the unit would send to the mesh.
+- **Scenario settings** include wind, background noise, phones nearby, a neighbor's router, an air conditioner, a Remote ID spoofer and the chip temperature (to watch the fan), so you can see how each one affects detection.
+- **Console** shows the USB output of all three boards, the lines each scanner sends to the main board, and the texts the unit would send to the mesh.
+
+Use Timeline to record a silent clip, then open Sessions to replay it. Sessions can also save a field setup for a fresh run or copy a link from the hosted app. Reset restores the initial setup. Reboot keeps the field and restarts the boards.
 
 The drones, radio and sound are computer models. The simulator shows how the device behaves, but real distances will differ outdoors.

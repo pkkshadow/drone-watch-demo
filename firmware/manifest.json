@@ -1,0 +1,9 @@
+{
+  "boards": {
+    "S3": 32,
+    "C5": 8,
+    "BLE": 5
+  },
+  "source": "952514ab5f1b0fa4efc274e2afb3c5396a9c3073",
+  "sha256": "cde711899e316facb8bf1c88c0cadbdeb040aa8430f6018b2375b1f4bd1e8b32"
+}
