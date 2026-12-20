@@ -143,3 +143,7 @@ The **[user guide](GUIDE.md)** covers:
 - Treat them as a guide, not a promise for any particular site.
 
 The map location is a field in central Kansas, chosen for the demo.
+
+## License
+
+Original Drone Watch code and documentation are licensed under [MITNC-1.0](LICENSE). The bundled fonts retain their [SIL Open Font License notices](fonts/). Third-party components retain their own licenses.

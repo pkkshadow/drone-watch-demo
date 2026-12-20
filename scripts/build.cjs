@@ -52,7 +52,9 @@ const html = read("index.html")
   .replace(
     "</body>",
     () =>
-      "<template id='fontLicenses'>" +
+      "<template id='projectLicense'>" +
+      read("LICENSE").replaceAll("&", "&amp;").replaceAll("<", "&lt;") +
+      "</template><template id='fontLicenses'>" +
       licenses.replaceAll("&", "&amp;").replaceAll("<", "&lt;") +
       "</template></body>",
   );
